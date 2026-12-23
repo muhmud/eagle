@@ -2,9 +2,10 @@
 --
 --   report   what a report file returns: its title, params, data and view
 --   param    a value the reader chooses, by its kind: param.number { "least", default = 5 }
---   view     how rows are shown: chart.bar { x = "country", y = "revenue" } or grid {}
+--   view     how rows are shown: chart.bar { x = "country", y = "revenue" }, grid {},
+--            stat { value = "revenue" }, or row { ... } of views side by side
 --
--- NOTE: the kinds of `param` and the views have to match `Kind` and `View` in
+-- NOTE: the kinds of `param` and the views have to match `Kind` and `view()` in
 -- report.rs, which reads the tables these make.
 
 function report(spec)
@@ -20,17 +21,19 @@ for _, kind in ipairs { "text", "number", "date", "choice" } do
 end
 
 chart = {}
-for _, mark in ipairs { "bar", "line", "area", "point" } do
+for _, mark in ipairs { "bar", "line", "area", "point", "heatmap" } do
   chart[mark] = function(options)
     options.view, options.mark = "chart", mark
     return options
   end
 end
 
-function grid(options)
-  options = options or {}
-  options.view = "grid"
-  return options
+for _, view in ipairs { "grid", "stat", "row" } do
+  _G[view] = function(options)
+    options = options or {}
+    options.view = view
+    return options
+  end
 end
 
 -- The value of a param of `kind` whose text is `text`, as a report's `data` is given
@@ -43,7 +46,8 @@ local function read(kind, text)
     return tonumber(text) or error(string.format("%q is not a number", text), 0)
   end
   if kind == "date" then
-    return date(text)
+    local read, day = pcall(date, text)
+    return read and day or error(string.format("%q is not a date", text), 0)
   end
   return text
 end

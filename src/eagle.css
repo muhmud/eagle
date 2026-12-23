@@ -1,0 +1,115 @@
+/* eagle's pages. The colours are kept in step with `themes` in eagle.js, which
+   gives them to Vega for the charts. */
+
+:root {
+  color-scheme: light;
+  --plane: #f6f7f9;
+  --surface: #ffffff;
+  --ink: #191919;
+  --ink-2: #666666;
+  --line: #e7e7e7;
+  --ring: rgba(11, 11, 11, 0.08);
+  --accent: #257de0;
+  --wash: rgba(37, 125, 224, 0.12);
+  --up: #006c10;
+  --down: #c62f30;
+  --error: #b42318;
+  --error-plane: #fef3f2;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --plane: #0b0b0b;
+    --surface: #191919;
+    --ink: #efefef;
+    --ink-2: #9c9c9c;
+    --line: #303030;
+    --ring: rgba(255, 255, 255, 0.10);
+    --accent: #338ced;
+    --wash: rgba(51, 140, 237, 0.18);
+    --up: #53c556;
+    --down: #eb6263;
+    --error: #fda29b;
+    --error-plane: #3b1513;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  margin: 0;
+  background: var(--plane);
+  color: var(--ink);
+}
+main { max-width: 90rem; margin: 0 auto; padding: 1.5rem 1.5rem 3rem; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1 { font-size: 1.5rem; margin: .25rem 0 0; font-weight: 650; }
+h2 { font-size: .95rem; font-weight: 600; margin: 0 0 .75rem; }
+.back { font-size: .85rem; }
+
+/* The params, in one row above the views. */
+form.params {
+  display: flex; gap: .75rem; flex-wrap: wrap; align-items: end;
+  margin: 1rem 0 1.25rem; padding: .75rem 1rem;
+  background: var(--surface); border-radius: .75rem; box-shadow: 0 0 0 1px var(--ring);
+}
+form.params label { display: flex; flex-direction: column; font-size: .75rem; gap: .25rem; color: var(--ink-2); }
+form.params input, form.params select {
+  font: inherit; font-size: .9rem; color: var(--ink); background: var(--surface);
+  padding: .35rem .5rem; border: 1px solid var(--line); border-radius: .4rem; min-width: 9rem;
+}
+form.params button {
+  font: inherit; font-size: .85rem; padding: .4rem .8rem; border-radius: .4rem; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); margin-left: auto;
+}
+form.params button:hover { color: var(--ink); border-color: var(--ink-2); }
+
+/* The views: rows of cards. */
+#results { display: flex; flex-direction: column; gap: 1rem; transition: opacity .15s; }
+form.htmx-request ~ #results { opacity: .55; }
+.row { display: grid; gap: 1rem; }
+.card {
+  background: var(--surface); border-radius: .75rem; box-shadow: 0 0 0 1px var(--ring);
+  padding: 1rem 1.25rem; min-width: 0;
+}
+.chart { width: 100%; }
+.hint { color: var(--ink-2); font-size: .75rem; font-weight: normal; margin-left: .5rem; }
+@media (max-width: 60rem) { .row { grid-template-columns: 1fr !important; } }
+
+/* A stat: a label, a number, its change and a trend. */
+.stat { display: flex; flex-direction: column; gap: .2rem; }
+.stat .label { color: var(--ink-2); font-size: .8rem; }
+.stat .value { font-size: 1.9rem; font-weight: 600; letter-spacing: -.01em; }
+.stat .change { font-size: .8rem; font-weight: 600; }
+.stat .change.up { color: var(--up); }
+.stat .change.down { color: var(--down); }
+.stat .against { color: var(--ink-2); font-weight: normal; }
+.stat .spark { margin-top: .4rem; height: 40px; }
+
+/* A grid, whose columns sort when their heading is clicked. */
+.scroll { max-height: 30rem; overflow: auto; }
+table.grid { border-collapse: collapse; font-size: .85rem; width: 100%; }
+table.grid th {
+  position: sticky; top: 0; background: var(--surface); text-align: left; font-weight: 600;
+  color: var(--ink-2); font-size: .75rem; padding: .4rem .75rem; border-bottom: 1px solid var(--line);
+  cursor: pointer; user-select: none; white-space: nowrap;
+}
+table.grid th.number { text-align: right; }
+table.grid th[aria-sort="ascending"]::after { content: " ▲"; }
+table.grid th[aria-sort="descending"]::after { content: " ▼"; }
+table.grid td { padding: .4rem .75rem; border-bottom: 1px solid var(--line); }
+table.grid tr:hover td { background: var(--wash); }
+table.grid td.number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.grid .bar { display: flex; align-items: center; gap: .6rem; }
+table.grid .track { flex: 1; min-width: 4rem; }
+table.grid .track i { display: block; height: 6px; width: calc(var(--share) * 100%); background: var(--accent); opacity: .5; border-radius: 3px; }
+
+.error {
+  color: var(--error); background: var(--error-plane); padding: .75rem 1rem; border-radius: .5rem;
+  white-space: pre-wrap; font-size: .85rem;
+}
+.note { color: var(--ink-2); font-size: .8rem; }
+ul.reports { list-style: none; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+ul.reports a { display: block; }

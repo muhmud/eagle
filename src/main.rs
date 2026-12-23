@@ -3,8 +3,10 @@
 //!
 //!   GET /                       the list of reports
 //!   GET /r/{name}?param=...     a report's page, or its results alone for htmx
-//!   GET /r/{name}/data.{ext}    every row of a report, as CSV, JSON or Parquet
+//!   GET /r/{name}/{data}.{ext}  every row of a report's dataset, as CSV, JSON or Parquet
+//!   GET /assets/{file}          eagle.css and eagle.js, which every page loads
 
+mod format;
 mod page;
 mod pool;
 mod report;
@@ -55,6 +57,7 @@ async fn main() -> Result<()> {
         .route("/", get(index))
         .route("/r/{name}", get(show))
         .route("/r/{name}/{file}", get(download))
+        .route("/assets/{file}", get(asset))
         .with_state(eagle);
     let listener = tokio::net::TcpListener::bind(&cli.listen).await?;
     eprintln!("eagle: serving http://{}", listener.local_addr()?);
@@ -113,10 +116,13 @@ async fn download(
     Path((name, file)): Path<(String, String)>,
     Query(query): Query<Vec<(String, String)>>,
 ) -> Response {
-    let (format, content_type) = match file.as_str() {
-        "data.csv" => (hawk::format::Format::Csv, "text/csv"),
-        "data.json" => (hawk::format::Format::Json, "application/json"),
-        "data.parquet" => (hawk::format::Format::Parquet, "application/vnd.apache.parquet"),
+    let Some((dataset, extension)) = file.rsplit_once('.') else {
+        return (StatusCode::NOT_FOUND, "no such file").into_response();
+    };
+    let (format, content_type) = match extension {
+        "csv" => (hawk::format::Format::Csv, "text/csv"),
+        "json" => (hawk::format::Format::Json, "application/json"),
+        "parquet" => (hawk::format::Format::Parquet, "application/vnd.apache.parquet"),
         _ => return (StatusCode::NOT_FOUND, "no such file").into_response(),
     };
     let path = match report::file(&eagle.dir, &name) {
@@ -124,13 +130,14 @@ async fn download(
         Err(error) => return (StatusCode::NOT_FOUND, error.to_string()).into_response(),
     };
     let shown = name.clone();
+    let wanted = dataset.to_string();
     let body = eagle
         .pool
-        .run(move |worker| report::export(worker, &shown, &path, &query, format))
+        .run(move |worker| report::export(worker, &shown, &path, &query, &wanted, format))
         .await;
     match body.and_then(|body| body) {
         Ok(body) => {
-            let disposition = format!("attachment; filename=\"{name}.{}\"", &file["data.".len()..]);
+            let disposition = format!("attachment; filename=\"{name}-{file}\"");
             let headers = [
                 (header::CONTENT_TYPE, content_type.to_string()),
                 (header::CONTENT_DISPOSITION, disposition),
@@ -139,6 +146,15 @@ async fn download(
         }
         Err(error) => (StatusCode::INTERNAL_SERVER_ERROR, hawk::script::message(&error)).into_response(),
     }
+}
+
+async fn asset(Path(file): Path<String>) -> Response {
+    let (body, content_type) = match file.as_str() {
+        "eagle.css" => (include_str!("eagle.css"), "text/css"),
+        "eagle.js" => (include_str!("eagle.js"), "text/javascript"),
+        _ => return (StatusCode::NOT_FOUND, "no such file").into_response(),
+    };
+    ([(header::CONTENT_TYPE, content_type)], body).into_response()
 }
 
 fn failure(title: &str, error: &anyhow::Error) -> Response {

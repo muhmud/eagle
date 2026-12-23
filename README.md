@@ -43,13 +43,52 @@ return report {
   choice, `options`. `data` is given their values by name, where an empty one is nil.
 - `data` returns a hawk stream. A page shows its first 1,000 rows, and links download
   all of them as CSV, JSON or Parquet.
-- `view` lists what the page shows: `chart.bar`, `chart.line`, `chart.area` and
-  `chart.point`, with `x`, `y` and an optional `color` column, drawn with
-  [Vega-Lite](https://vega.github.io/vega-lite/), and `grid`, a table of the rows.
+- `view` lists what the page shows, one under another:
+  - `chart.bar`, `chart.line`, `chart.area` and `chart.point`, with `x`, `y` and an
+    optional `color` column of series, and `chart.heatmap`, whose cells of `x` by `y`
+    are shaded by the number in `color`. They are drawn with
+    [Vega-Lite](https://vega.github.io/vega-lite/). A bar whose `x` is the number
+    lies on its side.
+  - `grid`, a table of the rows whose columns sort when their heading is clicked.
+    `columns` chooses which it shows, and `bars` which have a bar beside the number.
+  - `stat`, one number from the first row: `value`, with an optional `change`
+    column holding a fraction, what it is `against`, and a `trend` line of
+    `{ from = ..., x = ..., y = ... }`.
+  - `row { ... }`, views side by side, each taking a share of the row by its `span`.
+
+  Each takes a `title`.
 - Copy a param to a local before a lambda uses it, as above. A column of the same
   name hides a local in a lambda. A stream of another hawk, from
   `connect("hawk://...")`, runs its steps there, and they cannot read a global or a
   table such as `p`.
+
+## A dashboard
+
+`examples/reports/sales.lua` is a dashboard of a year of sales. It shows:
+
+- headline numbers, each against the period before;
+- revenue over time;
+- where the revenue came from;
+- the top customers and products.
+
+A report like it can use these:
+
+- `data` may be a table of datasets by name, each a function of the params, and a
+  view names the one it shows with `from = "by_region"`. Each has its own download.
+- `pick = "region"` on a chart makes a click on a mark set the param `region` to the
+  mark's value of the column of the same name, and a second click clears it. While the
+  param is set, the other marks are faint. A dataset can leave out its own pick, so
+  that its chart still shows every region.
+- `brush = { "from", "to" }` on a chart over time makes dragging across it set those
+  two date params to the days dragged over, which zooms in. A double-click sets them
+  back to their defaults.
+- `format = { revenue = "$,.0f" }` writes a column's numbers in a
+  [d3-format](https://d3js.org/d3-format) pattern, the same one on axes, in tooltips,
+  in grids and in stats. eagle reads `[+][$][,][.precision][~]` then `f`, `d`, `%` or `s`.
+- `labels = { avg_order = "Average order" }` names a column on the page. By default it
+  is named for itself, with spaces for `_` and a capital first letter.
+- A series column named for a `param.choice` keeps the colours of the param's options,
+  so filtering doesn't repaint it.
 
 ## Building
 
