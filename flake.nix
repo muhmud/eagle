@@ -6,8 +6,9 @@
     crane.url = "github:ipetkov/crane";
     # hawk's source, which Cargo.toml reads at ../hawk. Build against a local checkout
     # with `nix build --override-input hawk path:/path/to/hawk`.
+    # NOTE: hawk's eagle branch holds the embedding API eagle uses. Move to master once merged.
     hawk = {
-      url = "github:muhmud/hawk";
+      url = "github:muhmud/hawk/eagle";
       flake = false;
     };
   };

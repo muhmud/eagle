@@ -18,15 +18,16 @@
     "hawk": {
       "flake": false,
       "locked": {
-        "lastModified": 1798018780,
-        "narHash": "sha256-dfUaXSllXaOGnLYeWD6w8F5CArYHcQpbkXgH9pSZGQ4=",
+        "lastModified": 1798031137,
+        "narHash": "sha256-inonYAC7rbFMbD6v9rtBNhicxkKp7VErf2pR37twX00=",
         "owner": "muhmud",
         "repo": "hawk",
-        "rev": "41c351829fe906812c5fd9e0e62e9ac0a1bf1242",
+        "rev": "5417624e9d4b3f9e13950264395133f160663303",
         "type": "github"
       },
       "original": {
         "owner": "muhmud",
+        "ref": "eagle",
         "repo": "hawk",
         "type": "github"
       }
