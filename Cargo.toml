@@ -1,0 +1,22 @@
+[package]
+name = "eagle"
+description = "report on your data"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+clap = { version = "4", features = ["derive"] }
+hawk = { path = "../hawk" }
+maud = "0.27"
+mlua = { version = "0.12", features = ["lua54", "vendored", "anyhow"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "sync"] }
+
+# hawk's Lua, which reads its lambdas; patches apply only from the top crate, so these
+# have to match hawk's own Cargo.toml.
+[patch.crates-io]
+lua-src = { path = "../hawk/vendor/lua-src" }
+mlua = { path = "../hawk/vendor/mlua" }

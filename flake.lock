@@ -1,0 +1,60 @@
+{
+  "nodes": {
+    "crane": {
+      "locked": {
+        "lastModified": 1797626930,
+        "narHash": "sha256-nyuiKlVSUR0uSPxoChkjRiOyr9zib9OAqIDFeCLYntU=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "d34be037e76a38deabf3b0e5605781e667f806f0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
+    "hawk": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798018780,
+        "narHash": "sha256-dfUaXSllXaOGnLYeWD6w8F5CArYHcQpbkXgH9pSZGQ4=",
+        "owner": "muhmud",
+        "repo": "hawk",
+        "rev": "41c351829fe906812c5fd9e0e62e9ac0a1bf1242",
+        "type": "github"
+      },
+      "original": {
+        "owner": "muhmud",
+        "repo": "hawk",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "crane": "crane",
+        "hawk": "hawk",
+        "nixpkgs": "nixpkgs"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

@@ -1,0 +1,16 @@
+id,day,customer,country,product,qty,price
+1,2026-11-02,ann,uk,widget,3,4.50
+2,2026-11-02,bob,fr,gadget,1,19.99
+3,2026-11-05,cyd,de,widget,10,4.50
+4,2026-11-09,ann,uk,gizmo,2,12.00
+5,2026-11-12,dee,us,gadget,4,19.99
+6,2026-11-15,bob,fr,widget,6,4.50
+7,2026-11-20,eve,us,gizmo,1,12.00
+8,2026-11-28,ann,uk,gadget,2,19.99
+9,2026-12-01,cyd,de,gizmo,5,12.00
+10,2026-12-03,fay,uk,widget,8,4.50
+11,2026-12-08,dee,us,widget,12,4.50
+12,2026-12-10,eve,us,gadget,3,19.99
+13,2026-12-14,gus,de,gadget,2,19.99
+14,2026-12-17,bob,fr,gizmo,4,12.00
+15,2026-12-20,fay,uk,gadget,1,19.99
